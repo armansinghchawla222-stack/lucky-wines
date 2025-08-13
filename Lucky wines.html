@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bottle Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 95%;
+            max-width: 1200px;
+            min-height: 600px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+        
+        .disabled-tab {
+            cursor: not-allowed;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .nav-tab.active {
+            background: white;
+            border-bottom: 3px solid #4facfe;
+            color: #4facfe;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .login-form, .dashboard {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #4facfe;
+        }
+
+        .bottle-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .bottle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+        }
+
+        .bottle-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .bottle-item:last-child {
+            border-bottom: none;
+        }
+
+        .quantity-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-sold-out {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .demand-summary {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .upload-area {
+            border: 2px dashed #4facfe;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9ff;
+            margin: 15px 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Bottle Management System</h1>
+            <p>Complete Inventory & Demand Management Solution</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('login')">Login</button>
+            <button class="nav-tab disabled-tab hidden" onclick="showTab('demands')">Create Demands</button>
+            <button class="nav-tab disabled-tab hidden" onclick="showTab('stock')">Stock Management</button>
+            <button class="nav-tab disabled-tab hidden" onclick="showTab('admin')">Admin Panel</button>
+        </div>
+
+        <div class="content">
+            <!-- Login Section -->
+            <div id="login" class="tab-content">
+                <div class="login-form">
+                    <h2 style="text-align: center; margin-bottom: 30px;">Login to System</h2>
+                    <div class="form-group">
+                        <label for="userType">User Type:</label>
+                        <select id="userType">
+                            <option value="salesman">Salesman (Shop)</option>
+                            <option value="manager">Demand Manager</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="shopId">Shop/User ID:</label>
+                        <input type="text" id="shopId" placeholder="Enter your ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" placeholder="Enter password">
+                    </div>
+                    <button class="btn" onclick="login()">Login</button>
+                </div>
+            </div>
+
+            <!-- Demands Section -->
+            <div id="demands" class="tab-content hidden">
+                <div id="salesmanView" class="hidden">
+                    <h2>Create Demand - Shop: <span id="currentShop"></span></h2>
+                    
+                    <div class="card">
+                        <h3>Available Bottles</h3>
+                        <div class="bottle-list" id="bottleList"></div>
+                        <div style="margin-top: 20px;">
+                            <input type="text" id="newBottleName" placeholder="Add new bottle name">
+                            <button class="btn btn-secondary" onclick="addNewBottle()">Add Bottle</button>
+                        </div>
+                    </div>
+
+                    <div class="demand-summary">
+                        <h3>Today's Demand Summary</h3>
+                        <div id="demandSummary"></div>
+                        <button class="btn btn-success" onclick="submitDemand()">Submit Demand</button>
+                        <button class="btn" onclick="clearDemand()">Clear Demand</button>
+                    </div>
+                </div>
+
+                <div id="managerView" class="hidden">
+                    <h2>Demand Manager Dashboard</h2>
+                    <div class="grid">
+                        <div class="card">
+                            <h3>Pending Demands</h3>
+                            <div id="pendingDemands"></div>
+                        </div>
+                        <div class="card">
+                            <h3>Approved Demands</h3>
+                            <div id="approvedDemands"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Management Section -->
+            <div id="stock" class="tab-content hidden">
+                <h2>Stock Management</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Add/Update Stock</h3>
+                        <div class="form-group">
+                            <label for="stockBottleName">Bottle Name:</label>
+                            <input type="text" id="stockBottleName" placeholder="Enter bottle name">
+                        </div>
+                        <div class="form-group">
+                            <label for="stockQuantity">Quantity:</label>
+                            <input type="number" id="stockQuantity" placeholder="Enter quantity">
+                        </div>
+                        <button class="btn" onclick="updateStock()">Update Stock</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Process Sale</h3>
+                        <div class="upload-area" onclick="document.getElementById('billUpload').click()">
+                            <p>Click to upload bill photo</p>
+                            <input type="file" id="billUpload" accept="image/*" style="display: none;" onchange="processBill(event)">
+                        </div>
+                        <div class="form-group">
+                            <label for="soldBottle">Or manually enter sold item:</label>
+                            <input type="text" id="soldBottle" placeholder="Bottle name">
+                        </div>
+                        <div class="form-group">
+                            <label for="soldQuantity">Quantity sold:</label>
+                            <input type="number" id="soldQuantity" placeholder="Quantity">
+                        </div>
+                        <button class="btn btn-danger" onclick="processSale()">Process Sale</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Current Stock</h3>
+                    <div id="currentStock"></div>
+                    ${currentUserType === 'admin' ? `
+                    <div class="card" style="margin-top: 20px;">
+                        <h3>Shop Stocks</h3>
+                        <div id="shopStocks"></div>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+
+            <!-- Admin Panel -->
+            <div id="admin" class="tab-content hidden">
+                <h2>Administrator Panel</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>System Overview</h3>
+                        <div id="systemStats"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Manage Users</h3>
+                        <div class="form-group">
+                            <label for="newUserId">New User ID:</label>
+                            <input type="text" id="newUserId" placeholder="Enter user ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserType">User Type:</label>
+                            <select id="newUserType">
+                                <option value="salesman">Salesman</option>
+                                <option value="manager">Manager</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserName">User Name:</label>
+                            <input type="text" id="newUserName" placeholder="Enter display name">
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserPassword">Password:</label>
+                            <input type="password" id="newUserPassword" placeholder="Enter password">
+                        </div>
+                        <button class="btn" onclick="createUser()">Create User</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Manage Existing Users</h3>
+                        <div id="usersList"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>All Demands Overview</h3>
+                    <div id="allDemands"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Persistent data storage using localStorage
+        const loadData = (key, defaultValue) => {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        };
+
+        const saveData = (key, value) => {
+            localStorage.setItem(key, JSON.stringify(value));
+        };
+
+        // Global Variables
+        let currentUser = null;
+        let currentUserType = null;
+        
+        // Load initial data or use defaults
+        let bottles = loadData('bottles', ['Coca Cola', 'Pepsi', 'Sprite', 'Fanta', 'Water Bottle', 'Energy Drink']);
+        let currentDemand = loadData('currentDemand', {});
+        let allDemands = loadData('allDemands', []);
+        let stockData = loadData('stockData', {});
+        let users = loadData('users', {
+            'shop1': { type: 'salesman', name: 'Shop 1', password: 'pass123' },
+            'shop2': { type: 'salesman', name: 'Shop 2', password: 'pass123' },
+            'manager1': { type: 'manager', name: 'Main Manager', password: 'pass123' },
+            'admin': { type: 'admin', name: 'Administrator', password: 'admin123' }
+        });
+
+        // Initialize stock data if empty
+        if (Object.keys(stockData).length === 0) {
+            bottles.forEach(bottle => {
+                stockData[bottle] = Math.floor(Math.random() * 100) + 50;
+            });
+            saveData('stockData', stockData);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : '#2196F3';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.remove('hidden');
+            event.target.classList.add('active');
+
+            // Refresh relevant data when switching tabs
+            if (tabName === 'demands' && currentUserType) {
+                showUserView();
+            } else if (tabName === 'stock') {
+                loadStockView();
+            } else if (tabName === 'admin') {
+                loadAdminView();
+            }
+        }
+
+        function login() {
+            const userType = document.getElementById('userType').value;
+            const shopId = document.getElementById('shopId').value;
+            const password = document.getElementById('password').value;
+
+            if (!shopId) {
+                showNotification('Please enter your ID', 'error');
+                return;
+            }
+
+            if (users[shopId] && users[shopId].type === userType && users[shopId].password === password) {
+                currentUser = shopId;
+                currentUserType = userType;
+                
+                // Show appropriate views
+                showUserView();
+                
+                // Switch to appropriate tab
+                if (userType === 'salesman' || userType === 'manager') {
+                    showTab('demands');
+                } else if (userType === 'admin') {
+                    showTab('admin');
+                }
+                
+                showNotification(`Welcome ${users[shopId].name}!`);
+                
+                // Enable authorized tabs after login
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    tab.classList.add('hidden');
+                    tab.classList.remove('disabled-tab');
+                });
+                document.querySelector('.nav-tab[onclick*="login"]').classList.remove('hidden');
+                
+                if (userType === 'salesman' || userType === 'manager') {
+                    document.querySelector('.nav-tab[onclick*="demands"]').classList.remove('hidden');
+                }
+                if (userType === 'admin') {
+                    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('hidden'));
+                }
+            } else {
+                showNotification('Invalid credentials', 'error');
+            }
+        }
+
+        function showUserView() {
+            // Hide all views first
+            document.querySelectorAll('#salesmanView, #managerView').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            if (currentUserType === 'salesman') {
+                document.getElementById('salesmanView').classList.remove('hidden');
+                document.getElementById('currentShop').textContent = users[currentUser].name;
+                loadBottleList();
+                updateDemandSummary();
+            } else if (currentUserType === 'manager') {
+                document.getElementById('managerView').classList.remove('hidden');
+                loadManagerView();
+            } else if (currentUserType === 'admin') {
+                loadAdminView();
+            }
+        }
+
+        function loadBottleList() {
+            const bottleListDiv = document.getElementById('bottleList');
+            bottleListDiv.innerHTML = '';
+
+            bottles.forEach((bottle, index) => {
+                const bottleItem = document.createElement('div');
+                bottleItem.className = 'bottle-item';
+                
+                const isOutOfStock = stockData[bottle] === 0;
+                const statusBadge = isOutOfStock ? '<span class="status-badge status-sold-out">SOLD OUT</span>' : '';
+                
+                bottleItem.innerHTML = `
+                    <span>${bottle} ${statusBadge}</span>
+                    <div>
+                        <input type="number" class="quantity-input" id="qty_${index}" placeholder="0" min="0" ${isOutOfStock ? 'disabled' : ''}>
+                        <button class="btn" onclick="addToDemand('${bottle}', ${index})" ${isOutOfStock ? 'disabled' : ''}>Add</button>
+                    </div>
+                `;
+                
+                bottleListDiv.appendChild(bottleItem);
+            });
+        }
+
+        function addNewBottle() {
+            const newBottleName = document.getElementById('newBottleName').value.trim();
+            if (!newBottleName) {
+                showNotification('Please enter a bottle name', 'error');
+                return;
+            }
+
+            if (bottles.includes(newBottleName)) {
+                showNotification('This bottle already exists', 'error');
+                return;
+            }
+
+            bottles.push(newBottleName);
+            stockData[newBottleName] = 0; // New bottles start with 0 stock
+            document.getElementById('newBottleName').value = '';
+            
+            saveData('bottles', bottles);
+            saveData('stockData', stockData);
+            
+            loadBottleList();
+            showNotification('New bottle added successfully!');
+        }
+
+        function addToDemand(bottleName, index) {
+            const quantity = parseInt(document.getElementById(`qty_${index}`).value) || 0;
+            
+            if (quantity <= 0) {
+                showNotification('Please enter a valid quantity', 'error');
+                return;
+            }
+
+            if (currentDemand[bottleName]) {
+                currentDemand[bottleName] += quantity;
+            } else {
+                currentDemand[bottleName] = quantity;
+            }
+            
+            document.getElementById(`qty_${index}`).value = '';
+            updateDemandSummary();
+            saveData('currentDemand', currentDemand);
+        }
+
+        function updateDemandSummary() {
+            const summaryDiv = document.getElementById('demandSummary');
+            
+            if (Object.keys(currentDemand).length === 0) {
+                summaryDiv.innerHTML = '<p>No items in demand yet.</p>';
+                return;
+            }
+
+            let summaryHTML = '<ul>';
+            for (const [bottle, quantity] of Object.entries(currentDemand)) {
+                summaryHTML += `<li>${bottle}: ${quantity} units <button class="btn btn-danger" style="padding: 2px 8px; font-size: 12px;" onclick="removeFromDemand('${bottle}')">Remove</button></li>`;
+            }
+            summaryHTML += '</ul>';
+            
+            summaryDiv.innerHTML = summaryHTML;
+        }
+
+        function removeFromDemand(bottleName) {
+            delete currentDemand[bottleName];
+            updateDemandSummary();
+            saveData('currentDemand', currentDemand);
+        }
+
+        function clearDemand() {
+            currentDemand = {};
+            updateDemandSummary();
+            saveData('currentDemand', currentDemand);
+        }
+
+        function submitDemand() {
+            if (Object.keys(currentDemand).length === 0) {
+                showNotification('No items in demand to submit', 'error');
+                return;
+            }
+
+            const demand = {
+                id: Date.now(),
+                shop: users[currentUser].name,
+                shopId: currentUser,
+                items: { ...currentDemand },
+                date: new Date().toLocaleString(),
+                status: 'pending'
+            };
+
+            allDemands.push(demand);
+            clearDemand();
+            
+            saveData('allDemands', allDemands);
+            
+            showNotification('Demand submitted successfully!');
+        }
+
+        function loadManagerView() {
+            updatePendingDemands();
+            updateApprovedDemands();
+        }
+
+        function updatePendingDemands() {
+            const pendingDiv = document.getElementById('pendingDemands');
+            const pending = allDemands.filter(d => d.status === 'pending');
+            
+            if (pending.length === 0) {
+                pendingDiv.innerHTML = '<p>No pending demands</p>';
+                return;
+            }
+
+            let html = '';
+            pending.forEach(demand => {
+                html += `
+                    <div class="card" style="margin: 10px 0;">
+                        <h4>${demand.shop} - ${demand.date}</h4>
+                        <ul>
+                `;
+                
+                for (const [item, qty] of Object.entries(demand.items)) {
+                    html += `<li>${item}: ${qty} units</li>`;
+                }
+                
+                html += `
+                        </ul>
+                        <button class="btn btn-success" onclick="approveDemand(${demand.id})">Approve</button>
+                        <button class="btn btn-danger" onclick="rejectDemand(${demand.id})">Reject</button>
+                    </div>
+                `;
+            });
+            
+            pendingDiv.innerHTML = html;
+        }
+
+        function updateApprovedDemands() {
+            const approvedDiv = document.getElementById('approvedDemands');
+            const approved = allDemands.filter(d => d.status === 'approved');
+            
+            if (approved.length === 0) {
+                approvedDiv.innerHTML = '<p>No approved demands</p>';
+                return;
+            }
+
+            let html = '';
+            approved.forEach(demand => {
+                html += `
+                    <div class="card" style="margin: 10px 0;">
+                        <h4>${demand.shop} - ${demand.date}</h4>
+                        <span class="status-badge status-approved">APPROVED</span>
+                        <ul>
+                `;
+                
+                for (const [item, qty] of Object.entries(demand.items)) {
+                    html += `<li>${item}: ${qty} units</li>`;
+                }
+                
+                html += `</ul></div>`;
+            });
+            
+            approvedDiv.innerHTML = html;
+        }
+
+        function approveDemand(demandId) {
+            const demand = allDemands.find(d => d.id === demandId);
+            if (demand) {
+                demand.status = 'approved';
+                saveData('allDemands', allDemands);
+                loadManagerView();
+                showNotification('Demand approved successfully!');
+            }
+        }
+
+        function rejectDemand(demandId) {
+            const demandIndex = allDemands.findIndex(d => d.id === demandId);
+            if (demandIndex !== -1) {
+                allDemands.splice(demandIndex, 1);
+                saveData('allDemands', allDemands);
+                loadManagerView();
+                showNotification('Demand rejected and removed!');
+            }
+        }
+
+        function loadStockView() {
+            updateCurrentStock();
+        }
+
+        function updateStock() {
+            const bottleName = document.getElementById('stockBottleName').value.trim();
+            const quantity = parseInt(document.getElementById('stockQuantity').value) || 0;
+
+            if (!bottleName || quantity < 0) {
+                showNotification('Please enter valid bottle name and quantity', 'error');
+                return;
+            }
+
+            if (!bottles.includes(bottleName)) {
+                bottles.push(bottleName);
+                saveData('bottles', bottles);
+            }
+
+            stockData[bottleName] = quantity;
+            
+            document.getElementById('stockBottleName').value = '';
+            document.getElementById('stockQuantity').value = '';
+            
+            saveData('stockData', stockData);
+            updateCurrentStock();
+            showNotification('Stock updated successfully!');
+        }
+
+        function updateCurrentStock() {
+            if (currentUserType === 'admin') {
+                updateShopStocks();
+            }
+            const stockDiv = document.getElementById('currentStock');
+            
+            let html = '<div class="bottle-list">';
+            for (const [bottle, quantity] of Object.entries(stockData)) {
+                const status = quantity === 0 ? 'status-sold-out' : quantity < 10 ? 'status-warning' : 'status-approved';
+                const statusText = quantity === 0 ? 'OUT OF STOCK' : quantity < 10 ? 'LOW STOCK' : 'IN STOCK';
+                
+                html += `
+                    <div class="bottle-item">
+                        <span>${bottle}</span>
+                        <div>
+                            <span style="margin-right: 10px;">Qty: ${quantity}</span>
+                            <span class="status-badge ${status}">${statusText}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            
+            stockDiv.innerHTML = html;
+        }
+
+        function processBill(event) {
+            const file = event.target.files[0];
+            if (file) {
+                showNotification('Bill photo uploaded! Please manually enter the sold items below.');
+            }
+        }
+
+        function processSale() {
+            const soldBottle = document.getElementById('soldBottle').value.trim();
+            const soldQuantity = parseInt(document.getElementById('soldQuantity').value) || 0;
+
+            if (!soldBottle || soldQuantity <= 0) {
+                showNotification('Please enter valid bottle name and quantity', 'error');
+                return;
+            }
+
+            if (stockData[soldBottle] === undefined) {
+                showNotification('This bottle does not exist in stock', 'error');
+                return;
+            }
+
+            if (stockData[soldBottle] < soldQuantity) {
+                showNotification('Insufficient stock for this item', 'error');
+                return;
+            }
+
+            stockData[soldBottle] -= soldQuantity;
+            
+            document.getElementById('soldBottle').value = '';
+            document.getElementById('soldQuantity').value = '';
+            
+            saveData('stockData', stockData);
+            updateCurrentStock();
+            showNotification(`Sale processed: ${soldQuantity} ${soldBottle} sold`);
+        }
+
+        function loadAdminView() {
+            updateSystemStats();
+            updateAllDemands();
+            updateUsersList();
+        }
+
+        function updateUsersList() {
+            const usersDiv = document.getElementById('usersList');
+            
+            let html = '';
+            for (const [userId, userData] of Object.entries(users)) {
+                if (userId !== 'admin') { // Don't allow editing admin user
+                    html += `
+                        <div class="card" style="margin: 10px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h4>${userData.name} (${userId})</h4>
+                                    <p>Type: ${userData.type.charAt(0).toUpperCase() + userData.type.slice(1)}</p>
+                                </div>
+                                <div>
+                                    <button class="btn btn-secondary" onclick="editUser('${userId}')">Edit</button>
+                                    <button class="btn btn-danger" onclick="deleteUser('${userId}')">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            usersDiv.innerHTML = html;
+        }
+
+        function editUser(userId) {
+            const user = users[userId];
+            
+            const newName = prompt(`Enter new name for ${user.name}:`, user.name);
+            if (newName && newName.trim()) {
+                user.name = newName.trim();
+            }
+            
+            const newPassword = prompt(`Enter new password for ${user.name}:`, user.password);
+            if (newPassword && newPassword.trim()) {
+                user.password = newPassword.trim();
+            }
+            
+            saveData('users', users);
+            updateUsersList();
+            updateSystemStats();
+            showNotification('User updated successfully!');
+        }
+
+        function deleteUser(userId) {
+            if (confirm(`Are you sure you want to delete user ${users[userId].name}?`)) {
+                delete users[userId];
+                saveData('users', users);
+                updateUsersList();
+                updateSystemStats();
+                showNotification('User deleted successfully!');
+            }
+        }
+
+        function updateSystemStats() {
+            const statsDiv = document.getElementById('systemStats');
+            
+            const totalDemands = allDemands.length;
+            const pendingDemands = allDemands.filter(d => d.status === 'pending').length;
+            const approvedDemands = allDemands.filter(d => d.status === 'approved').length;
+            const totalUsers = Object.keys(users).length;
+            const totalBottleTypes = bottles.length;
+            
+            statsDiv.innerHTML = `
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div class="alert alert-success">
+                        <h3>${totalDemands}</h3>
+                        <p>Total Demands</p>
+                    </div>
+                    <div class="alert alert-warning">
+                        <h3>${pendingDemands}</h3>
+                        <p>Pending Demands</p>
+                    </div>
+                    <div class="alert alert-success">
+                        <h3>${approvedDemands}</h3>
+                        <p>Approved Demands</p>
+                    </div>
+                    <div class="alert alert-success">
+                        <h3>${totalUsers}</h3>
+                        <p>Total Users</p>
+                    </div>
+                    <div class="alert alert-success">
+                        <h3>${totalBottleTypes}</h3>
+                        <p>Bottle Types</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateAllDemands() {
+            const demandsDiv = document.getElementById('allDemands');
+            
+            if (allDemands.length === 0) {
+                demandsDiv.innerHTML = '<p>No demands in system</p>';
+                return;
+            }
+
+            let html = '';
+            allDemands.forEach(demand => {
+                html += `
+                    <div class="card">
+                        <h4>${demand.shop} - ${demand.date}</h4>
+                        <span class="status-badge ${demand.status === 'pending' ? 'status-pending' : 'status-approved'}">
+                            ${demand.status.toUpperCase()}
+                        </span>
+                        <ul style="margin: 10px 0;">
+                `;
+                
+                for (const [item, qty] of Object.entries(demand.items)) {
+                    html += `<li>${item}: ${qty} units</li>`;
+                }
+                
+                html += `
+                        </ul>
+                        <button class="btn btn-danger" onclick="deleteDemand(${demand.id})">Delete</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Manage Shops</h3>
+                    <div class="form-group">
+                        <label for="editShopId">Shop ID:</label>
+                        <select id="editShopId" onchange="loadShopDetails()">
+                            ${Object.entries(users).filter(([id, user]) => user.type === 'salesman').map(([id, _]) => `<option value="${id}">${id}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editShopName">Shop Name:</label>
+                        <input type="text" id="editShopName">
+                    </div>
+                    <button class="btn" onclick="updateShopDetails()">Update Shop</button>
+                    </div>
+                `;
+            });
+            
+            demandsDiv.innerHTML = html;
+        }
+
+        function createUser() {
+            const newUserId = document.getElementById('newUserId').value.trim();
+            const newUserType = document.getElementById('newUserType').value;
+            const newUserName = document.getElementById('newUserName').value.trim();
+            const newUserPassword = document.getElementById('newUserPassword').value.trim();
+
+            if (!newUserId || !newUserName || !newUserPassword) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (users[newUserId]) {
+                showNotification('User ID already exists', 'error');
+                return;
+            }
+
+            users[newUserId] = {
+                type: newUserType,
+                name: newUserName,
+                password: newUserPassword
+            };
+
+            document.getElementById('newUserId').value = '';
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserPassword').value = '';
+            
+            saveData('users', users);
+            showNotification('User created successfully!');
+            updateSystemStats();
+            updateUsersList();
+        }
+
+        function loadShopDetails() {
+            const shopId = document.getElementById('editShopId').value;
+            document.getElementById('editShopName').value = users[shopId]?.name || '';
+        }
+
+        function updateShopDetails() {
+            const shopId = document.getElementById('editShopId').value;
+            const newName = document.getElementById('editShopName').value.trim();
+            
+            if (!newName) {
+                showNotification('Please enter a shop name', 'error');
+                return;
+            }
+            
+            if (users[shopId]) {
+                users[shopId].name = newName;
+                saveData('users', users);
+                showNotification('Shop updated successfully!');
+            }
+        }
+
+        function deleteDemand(demandId) {
+            const demandIndex = allDemands.findIndex(d => d.id === demandId);
+            if (demandIndex !== -1) {
+                allDemands.splice(demandIndex, 1);
+                saveData('allDemands', allDemands);
+                updateAllDemands();
+                updateSystemStats();
+                showNotification('Demand deleted successfully!');
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentStock();
+        });
+    </script>
+</body>
+</html>
